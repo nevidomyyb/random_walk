@@ -25,12 +25,28 @@ class RandomWalk():
 
     def jogar_n_vezes(self, n):
         all_walks = []
-        for x in range(n):
+        for _ in range(n):
             all_walks.append(self.jogar_100_vezes())
         ends = [walk[-1] for walk in all_walks]
         prob = np.mean(np.array(ends) >= 60)
         print(f"Chance de ganhar a aposta: {prob:.1%}")
         return all_walks, ends, prob
+
+    def tabela_frequencia(self, ends):
+        total = len(ends)
+        intervalos = [(0, 15), (15, 30), (30, 45), (45, 61), (61, float("inf"))]
+
+        print(f"\n{'Degrau':<12} {'Freq. Abs.':>12} {'Freq. Acum.':>13} {'Freq. Rel.':>12}")
+        print("-" * 52)
+        acumulada = 0
+        for (inicio, fim) in intervalos:
+            freq = sum(1 for v in ends if inicio <= v < fim)
+            freq_rel = freq / total
+            acumulada += freq_rel
+            intervalo = f"[{inicio}, {fim})" if fim != float("inf") else f"[{inicio}, +∞)"
+            print(f"{intervalo:<12} {freq:>12} {int(acumulada * total):>13} {freq_rel:>11.1%}")
+        print("-" * 52)
+        print(f"{'Total':<12} {total:>12}")
 
     def criar_grafico(self, all_walks, ends, prob):
         fig, (ax1, ax2) = plt.subplots(
@@ -86,7 +102,8 @@ if __name__ == "__main__":
     
     all_walks_1, ends_1, prob_1 = rw.jogar_n_vezes(1)
     all_walks_1000, ends_1000, prob_1000 = rw.jogar_n_vezes(100)    
-    all_walks_10000, ends_10000, prob_10000 = rw.jogar_n_vezes(100000)
+    # all_walks_10000, ends_10000, prob_10000 = rw.jogar_n_vezes(100000)
     rw.criar_grafico(all_walks_1, ends_1, prob_1)
     rw.criar_grafico(all_walks_1000, ends_1000, prob_1000)
-    rw.criar_grafico(all_walks_10000, ends_10000, prob_10000)
+    # rw.criar_grafico(all_walks_10000, ends_10000, prob_10000)
+    rw.tabela_frequencia(ends_1000)

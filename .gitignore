@@ -1,2 +1,4 @@
 *.png
 *.venv
+*.cpython
+__pycache__
